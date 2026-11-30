@@ -130,6 +130,7 @@ export function Questionnaire() {
 
         setDone(true);
         localStorage.removeItem("setup-vinil-form");
+        window.location.assign("/questionario/enviado");
       } catch (submissionError) {
         console.error("Falha ao enviar o questionário:", submissionError);
         setError("Não conseguimos enviar agora. Suas respostas continuam salvas neste dispositivo. Tente novamente em alguns instantes.");
@@ -183,6 +184,9 @@ export function Questionnaire() {
   </section></main>;
 
   return <main className="page"><Top />
+    {submitting && <div className="submissionStatus" role="status" aria-live="assertive">
+      <div><i aria-hidden="true"/><span>Enviando seu diagnóstico</span><strong>Estamos confirmando o recebimento das respostas.</strong><p>Não feche esta página. Ao terminar, você verá a confirmação do envio.</p></div>
+    </div>}
     <div className="mobileProgress"><span>Etapa {step + 1} de 6</span><b>{steps[step]}</b><i><em style={{width: `${((step+1)/6)*100}%`}} /></i></div>
     <div className="layout"><aside>{steps.map((s,i) => <div key={s} className={`${i===step?"active":""} ${i<step?"past":""}`}><b>{i<step?"✓":i+1}</b><span>{s}</span></div>)}</aside>
     <form onSubmit={e => e.preventDefault()}>

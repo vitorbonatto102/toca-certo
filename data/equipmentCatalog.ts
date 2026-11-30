@@ -9,7 +9,7 @@ export type StoreOffer = {
 
 export type EquipmentRecord = {
   id: string;
-  category: "Toca-discos" | "Caixas ativas" | "Kit completo";
+  category: "Toca-discos" | "Caixas ativas" | "Kit completo" | "Pré-amplificador" | "Amplificador de potência";
   brand: string;
   model: string;
   image?: string;
@@ -28,6 +28,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     imageAlt: "Toca-discos Polyvox XTD-67 preto com tampa acrílica",
     offers: [
       { store: "Loja oficial", url: "https://www.polyvox.com.br/produtos/toca-disco-belt-drive-polyvox-transmissao-bluetooth-120-240v/", price: "R$ 1.799,10", checkedAt: "12/08/2026", primary: true, note: "Preço no Pix ou boleto consultado na loja oficial" },
+      { store: "Mercado Livre", url: "https://www.mercadolivre.com.br/tocadiscos-polyvox-xtd67-bluetooth-preto/up/MLBU4241924359?pdp_filters=item_id%3AMLB7123218500", checkedAt: "30/11/2026", note: "Unidade usada; conferir estado, acessórios, reputação do vendedor e garantia antes de recomendar" },
     ],
     notes: ["Belt drive", "Transmissão Bluetooth", "Cápsula Audio-Technica AT3600L", "Contrapeso e antiskating", "Pré-phono selecionável"],
   },
@@ -86,5 +87,25 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
       { store: "Magazine Luiza", url: "https://magazineluiza.onelink.me/589508454/m6w7ha1a", checkedAt: "06/08/2026", note: "Link de afiliado Magalu" },
     ],
     notes: ["Vitrola retrô com Bluetooth e 15 W RMS", "Produto salvo no acervo; validar especificações, limitações e público indicado antes de recomendar"],
+  },
+  vedoTubePreamp: {
+    id: "vedo-tube-preamp-bluetooth-5",
+    category: "Pré-amplificador",
+    brand: "VEDO",
+    model: "Pré-amplificador valvulado Hi-Fi Bluetooth 5.0",
+    offers: [
+      { store: "Amazon", url: "https://link.amazon/B04b2NmOO", checkedAt: "30/11/2026", primary: true, note: "Link de afiliado; confirmar preço, vendedor e prazo antes de recomendar" },
+    ],
+    notes: ["Entradas anunciadas: RCA, óptica, coaxial e USB Tipo-C", "Controle de graves e agudos", "Produto salvo para validação técnica e de compatibilidade"],
+  },
+  vedoPowerAmp300x2: {
+    id: "vedo-power-amplifier-300w-x2",
+    category: "Amplificador de potência",
+    brand: "VEDO",
+    model: "Amplificador de potência Hi-Fi Classe D 300 W x 2",
+    offers: [
+      { store: "Shopee", url: "https://s.shopee.com.br/8fUL7W5HMr", checkedAt: "30/11/2026", primary: true, note: "Link de afiliado; modelo usado pelo fundador, confirmar preço e vendedor" },
+    ],
+    notes: ["Potência e faixa de impedância anunciadas: 300 W x 2 e 2–8 Ω", "Bivolt", "Baixa distorção e entradas balanceadas segundo o anúncio", "Validar medições, conectores e potência real antes de recomendar"],
   },
 };
