@@ -29,7 +29,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     imageAlt: "Toca-discos Polyvox XTD-67 preto com tampa acrílica",
     offers: [
       { store: "Loja oficial", url: "https://www.polyvox.com.br/produtos/toca-disco-belt-drive-polyvox-transmissao-bluetooth-120-240v/", price: "R$ 1.799,10", checkedAt: "12/08/2026", primary: true, affiliate: false, note: "Referência técnica/comercial; link sem afiliação" },
-      { store: "Mercado Livre", url: "https://www.mercadolivre.com.br/tocadiscos-polyvox-xtd67-bluetooth-preto/up/MLBU4241924359?pdp_filters=item_id%3AMLB7123218500", checkedAt: "30/11/2026", affiliate: false, note: "Unidade usada; link direto sem afiliação confirmada" },
+      { store: "Mercado Livre", url: "https://www.mercadolivre.com.br/tocadiscos-polyvox-xtd67-bluetooth-preto/up/MLBU4241924359?pdp_filters=item_id%3AMLB7123218500#origin=share&sid=share&wid=MLB7123218500", price: "R$ 884,00", checkedAt: "02/12/2026", primary: true, affiliate: true, note: "Link afiliado enviado pelo usuário; conferir preço, vendedor e condição da unidade usada" },
     ],
     notes: ["Belt drive", "Transmissão Bluetooth", "Cápsula Audio-Technica AT3600L", "Contrapeso e antiskating", "Pré-phono selecionável"],
   },
@@ -85,7 +85,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     brand: "Fosi Audio",
     model: "Modelo do link curto a confirmar",
     offers: [
-      { store: "Mercado Livre", url: "https://meli.la/2tojxFx", checkedAt: "02/12/2026", note: "Link curto fornecido no material; não foi possível confirmar o destino ou a afiliação" },
+      { store: "Mercado Livre", url: "https://meli.la/2tojxFx", checkedAt: "02/12/2026", primary: true, affiliate: true, note: "Link afiliado enviado pelo usuário; modelo, oferta e preço a confirmar" },
     ],
     notes: ["O cliente informa que o modelo escolhido já tem Bluetooth de transmissão", "Confirmar modelo e saída para fones no anúncio"],
   },
@@ -137,6 +137,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     model: "Amplificador Final Hi-Fi 300 W x 2, 2–8 Ω, Classe D, bivolt",
     offers: [
       { store: "Shopee", url: "https://s.shopee.com.br/8fUL7W5HMr", price: "R$ 322,05 no Pix", checkedAt: "02/12/2026", primary: true, affiliate: true, note: "Link afiliado do acervo; oferta encontrada na loja TEYUN Oficial, frete e estoque a confirmar" },
+      { store: "Amazon", url: "https://link.amazon/B08L2O9GR", checkedAt: "02/12/2026", affiliate: true, note: "Link afiliado enviado pelo usuário; oferta, vendedor e preço a confirmar" },
     ],
     notes: ["Potência e faixa de impedância anunciadas: 300 W x 2 e 2–8 Ω", "Bivolt", "Baixa distorção e entradas balanceadas segundo o anúncio", "Validar medições, conectores e potência real antes de recomendar"],
   },
