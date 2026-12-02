@@ -5,11 +5,12 @@ export type StoreOffer = {
   checkedAt: string;
   note?: string;
   primary?: boolean;
+  affiliate?: boolean;
 };
 
 export type EquipmentRecord = {
   id: string;
-  category: "Toca-discos" | "Caixas ativas" | "Kit completo" | "Pré-amplificador" | "Amplificador de potência";
+  category: "Toca-discos" | "Caixas ativas" | "Caixas de som" | "Kit completo" | "Pré-amplificador" | "Amplificador de potência";
   brand: string;
   model: string;
   image?: string;
@@ -27,8 +28,8 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     image: "/equipment/polyvox-xtd67.webp",
     imageAlt: "Toca-discos Polyvox XTD-67 preto com tampa acrílica",
     offers: [
-      { store: "Loja oficial", url: "https://www.polyvox.com.br/produtos/toca-disco-belt-drive-polyvox-transmissao-bluetooth-120-240v/", price: "R$ 1.799,10", checkedAt: "12/08/2026", primary: true, note: "Preço no Pix ou boleto consultado na loja oficial" },
-      { store: "Mercado Livre", url: "https://www.mercadolivre.com.br/tocadiscos-polyvox-xtd67-bluetooth-preto/up/MLBU4241924359?pdp_filters=item_id%3AMLB7123218500", checkedAt: "30/11/2026", note: "Unidade usada; conferir estado, acessórios, reputação do vendedor e garantia antes de recomendar" },
+      { store: "Loja oficial", url: "https://www.polyvox.com.br/produtos/toca-disco-belt-drive-polyvox-transmissao-bluetooth-120-240v/", price: "R$ 1.799,10", checkedAt: "12/08/2026", primary: true, affiliate: false, note: "Referência técnica/comercial; link sem afiliação" },
+      { store: "Mercado Livre", url: "https://www.mercadolivre.com.br/tocadiscos-polyvox-xtd67-bluetooth-preto/up/MLBU4241924359?pdp_filters=item_id%3AMLB7123218500", checkedAt: "30/11/2026", affiliate: false, note: "Unidade usada; link direto sem afiliação confirmada" },
     ],
     notes: ["Belt drive", "Transmissão Bluetooth", "Cápsula Audio-Technica AT3600L", "Contrapeso e antiskating", "Pré-phono selecionável"],
   },
@@ -41,6 +42,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     imageAlt: "Toca-discos Audio-Technica AT-LP60X-BK preto",
     offers: [
       { store: "Amazon", url: "https://link.amazon/B09I5G1i5", price: "R$ 1.199", checkedAt: "04/08/2026", primary: true },
+      { store: "Amazon", url: "https://link.amazon/B03VRyQIv", checkedAt: "02/12/2026", affiliate: true, note: "Link afiliado fornecido no projeto Joaozinho; preço a confirmar" },
       { store: "Mercado Livre", url: "https://meli.la/129bATd", price: "R$ 1.246", checkedAt: "04/08/2026", note: "Opção secundária" },
       { store: "Magazine Luiza", url: "https://magazineluiza.onelink.me/589508454/ke6he3it", checkedAt: "06/08/2026", note: "Link de afiliado Magalu" },
     ],
@@ -56,6 +58,36 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
       { store: "Mercado Livre", url: "https://meli.la/1B9iWRk", price: "R$ 629,44", checkedAt: "04/08/2026", primary: true },
       { store: "Amazon", url: "https://link.amazon/B095mKpWu", price: "R$ 647", checkedAt: "04/08/2026" },
     ],
+  },
+  edifierMr3: {
+    id: "edifier-mr3",
+    category: "Caixas ativas",
+    brand: "Edifier",
+    model: "MR3",
+    offers: [
+      { store: "Mercado Livre", url: "https://meli.la/2ov1b8G", checkedAt: "02/12/2026", affiliate: true, primary: true, note: "Link afiliado fornecido no projeto Joaozinho; preço a confirmar" },
+    ],
+    notes: ["Caixa ativa; registrar o preço quando a oferta for pesquisada", "Bluetooth de recepção e saída para fones segundo as especificações do fabricante"],
+  },
+  tomateSpeakers: {
+    id: "tomate-speakers-joaozinho",
+    category: "Caixas de som",
+    brand: "Tomate",
+    model: "Modelo do anúncio a identificar",
+    offers: [
+      { store: "Mercado Livre", url: "https://meli.la/11yLeoZ", checkedAt: "02/12/2026", affiliate: true, primary: true, note: "Link afiliado fornecido no projeto Joaozinho; modelo, conexões e preço a confirmar" },
+    ],
+    notes: ["Produto indicado como alternativa à MR3 por custo-benefício", "Confirmar o modelo e as conexões na oferta antes de recomendar"],
+  },
+  fosiAmplifier: {
+    id: "fosi-amplifier-joaozinho",
+    category: "Amplificador de potência",
+    brand: "Fosi Audio",
+    model: "Modelo do link curto a confirmar",
+    offers: [
+      { store: "Mercado Livre", url: "https://meli.la/2tojxFx", checkedAt: "02/12/2026", note: "Link curto fornecido no material; não foi possível confirmar o destino ou a afiliação" },
+    ],
+    notes: ["O cliente informa que o modelo escolhido já tem Bluetooth de transmissão", "Confirmar modelo e saída para fones no anúncio"],
   },
   audiotechAut01: {
     id: "audiotech-aut01",
@@ -102,9 +134,9 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     id: "vedo-power-amplifier-300w-x2",
     category: "Amplificador de potência",
     brand: "VEDO",
-    model: "Amplificador de potência Hi-Fi Classe D 300 W x 2",
+    model: "Amplificador de Potência Hi-Fi 300 W x 2",
     offers: [
-      { store: "Shopee", url: "https://s.shopee.com.br/8fUL7W5HMr", checkedAt: "30/11/2026", primary: true, note: "Link de afiliado; modelo usado pelo fundador, confirmar preço e vendedor" },
+      { store: "Shopee", url: "https://s.shopee.com.br/8fUL7W5HMr", price: "R$ 322,05 no Pix", checkedAt: "02/12/2026", primary: true, affiliate: true, note: "Link afiliado do acervo; oferta encontrada na loja TEYUN Oficial, frete e estoque a confirmar" },
     ],
     notes: ["Potência e faixa de impedância anunciadas: 300 W x 2 e 2–8 Ω", "Bivolt", "Baixa distorção e entradas balanceadas segundo o anúncio", "Validar medições, conectores e potência real antes de recomendar"],
   },

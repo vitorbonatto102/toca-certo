@@ -6,7 +6,9 @@ import Image from "next/image";
 import type { PlanData, PlanOption } from "../plano/PlanTemplate";
 import styles from "./PlanStoryTemplate.module.css";
 
-const timeline = [
+type TimelineItem = { id: "profile" | "decision" | "system" | "why" | "closing"; label: string; duration: number };
+
+const timeline: TimelineItem[] = [
   { id: "profile", label: "Seu perfil", duration: 7000 },
   { id: "decision", label: "A decisão", duration: 4500 },
   { id: "system", label: "Seu sistema", duration: 12000 },
@@ -14,10 +16,8 @@ const timeline = [
   { id: "closing", label: "Plano completo", duration: 5500 },
 ] as const;
 
-const sceneStarts = timeline.map((_, index) => timeline.slice(0, index).reduce((sum, item) => sum + item.duration, 0));
-const totalDuration = timeline.reduce((sum, item) => sum + item.duration, 0);
 const musicVolume = 0.22;
-type SceneId = "ready" | (typeof timeline)[number]["id"];
+type SceneId = "ready" | TimelineItem["id"];
 
 function Brand() {
   return <span className={styles.brand}><span className={styles.brandDisc} aria-hidden="true"><i /></span><span><strong>Toca Certo</strong><small>O plano certo para o seu som em vinil</small></span></span>;
@@ -42,9 +42,9 @@ function componentLabel(type: PlanOption["components"][number]["type"]) {
   return { turntable: "Toca-discos", speakers: "Caixas", amplifier: "Amplificação", accessory: "Acessório" }[type];
 }
 
-function currentScene(elapsed: number): SceneId {
+function currentScene(elapsed: number, items: TimelineItem[]): SceneId {
   let accumulated = 0;
-  for (const item of timeline) {
+  for (const item of items) {
     accumulated += item.duration;
     if (elapsed < accumulated) return item.id;
   }
@@ -55,7 +55,7 @@ function Scene({ id, active, children, className = "" }: { id: SceneId; active: 
   return <section className={`${styles.scene} ${styles[id]} ${active ? styles.active : ""} ${className}`} aria-hidden={!active}>{children}</section>;
 }
 
-function OpeningHeaderControls({ elapsed, playing, muted, onToggle, onToggleMute, onSkip, onSeek }: { elapsed: number; playing: boolean; muted: boolean; onToggle: () => void; onToggleMute: () => void; onSkip: () => void; onSeek: (index: number) => void }) {
+function OpeningHeaderControls({ elapsed, playing, muted, onToggle, onToggleMute, onSkip, onSeek, timeline, sceneStarts, totalDuration }: { elapsed: number; playing: boolean; muted: boolean; onToggle: () => void; onToggleMute: () => void; onSkip: () => void; onSeek: (index: number) => void; timeline: TimelineItem[]; sceneStarts: number[]; totalDuration: number }) {
   const progress = Math.min(100, elapsed / totalDuration * 100);
   const remaining = Math.max(0, Math.ceil((totalDuration - elapsed) / 1000));
   return <div className={styles.headerControls} aria-label="Controles da apresentação">
@@ -86,7 +86,23 @@ function DecisionScene({ option, active }: { option: PlanOption; active: boolean
 }
 
 function SystemScene({ plan, option, active }: { plan: PlanData; option: PlanOption; active: boolean }) {
-  return <Scene id="system" active={active}><div className={styles.sceneHeader}><Brand/><span>03 / O sistema recomendado</span></div><div className={styles.systemIntro}><Eyebrow>Não são produtos isolados</Eyebrow><h2>Primeiro, as peças certas. Depois, o sistema completo.</h2></div><div className={`${styles.systemFlow} ${option.setupImage ? styles.componentStage : ""}`}>{option.components.map((component, index) => <div className={styles.componentGroup} key={component.name} style={{ "--index": index } as CSSProperties}><article><ProductVisual component={component}/><div><small>{componentLabel(component.type)}</small><h3>{component.name}</h3><p>{component.detail}</p>{component.price && <strong>{component.price}</strong>}</div></article></div>)}{!option.setupImage && <div className={styles.totalCard}><small>Sistema completo</small><span>Investimento estimado</span><strong>{option.price}</strong><p>{option.verdict}</p></div>}</div><div className={styles.connectionStrip}>{plan.connection.map((item, index) => <span key={item} style={{ "--index": index } as CSSProperties}>{item}{index < plan.connection.length - 1 && <i aria-hidden="true" />}</span>)}</div>{option.setupImage && <div className={`${styles.setupReveal} ${option.setupImageFit === "contain" ? styles.containSetup : ""}`}><Image src={option.setupImage} alt={option.setupImageAlt ?? `Setup completo ${option.title}`} fill priority sizes="(max-width: 520px) calc(100vw - 32px), 940px"/><div className={styles.setupPrice}><small>Investimento estimado</small><strong>{option.price}</strong><span>{option.title}</span></div></div>}</Scene>;
+  return <Scene id="system" active={active}>
+    <div className={styles.sceneHeader}><Brand/><span>03 / O sistema recomendado</span></div>
+    <div className={styles.systemIntro}><Eyebrow>Não são produtos isolados</Eyebrow><h2>Primeiro, as peças certas. Depois, o sistema completo.</h2></div>
+    <div className={`${styles.systemFlow} ${option.setupImage ? styles.componentStage : ""}`}>
+      {option.components.map((component, index) => <div className={styles.componentGroup} key={component.name} style={{ "--index": index } as CSSProperties}>
+        <article><ProductVisual component={component}/><div><small>{componentLabel(component.type)}</small><h3>{component.name}</h3><p>{component.detail}</p>{component.price && <strong>{component.price}</strong>}</div></article>
+      </div>)}
+      {!option.setupImage && <div className={styles.totalCard}><small>Sistema completo</small><span>Investimento estimado</span><strong>{option.price}</strong><p>{option.verdict}</p></div>}
+    </div>
+    <div className={styles.connectionStrip}>{plan.connection.map((item, index) => <span key={item} style={{ "--index": index } as CSSProperties}>{item}{index < plan.connection.length - 1 && <i aria-hidden="true" />}</span>)}</div>
+    {option.setupImage && <>
+      <div className={styles.setupPrice}><small>Investimento estimado</small><strong>{option.price}</strong><span>{option.title}</span></div>
+      <div className={`${styles.setupReveal} ${option.setupImageFit === "contain" ? styles.containSetup : ""}`}>
+        <Image src={option.setupImage} alt={option.setupImageAlt ?? `Setup completo ${option.title}`} fill priority sizes="(max-width: 520px) calc(100vw - 32px), 940px"/>
+      </div>
+    </>}
+  </Scene>;
 }
 
 function WhyScene({ plan, option, active }: { plan: PlanData; option: PlanOption; active: boolean }) {
@@ -101,6 +117,7 @@ function ClosingScene({ plan, active, seconds, onOpen }: { plan: PlanData; activ
 export function PlanStoryTemplate({ plan, planHref }: { plan: PlanData; planHref: string }) {
   const router = useRouter();
   const recommended = useMemo(() => plan.options.find(option => option.id === plan.recommendationId) ?? plan.options[0], [plan]);
+  const [isMobile, setIsMobile] = useState(false);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -108,9 +125,22 @@ export function PlanStoryTemplate({ plan, planHref }: { plan: PlanData; planHref
   const [finished, setFinished] = useState(false);
   const elapsedRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const scene = started ? currentScene(elapsed) : "ready";
+  const presentationTimeline = useMemo(() => isMobile
+    ? timeline.map(item => item.id === "decision" ? { ...item, duration: 3500 } : item.id === "system" ? { ...item, duration: 13000 } : item)
+    : timeline, [isMobile]);
+  const sceneStarts = useMemo(() => presentationTimeline.map((_, index) => presentationTimeline.slice(0, index).reduce((sum, item) => sum + item.duration, 0)), [presentationTimeline]);
+  const totalDuration = useMemo(() => presentationTimeline.reduce((sum, item) => sum + item.duration, 0), [presentationTimeline]);
+  const scene = started ? currentScene(elapsed, presentationTimeline) : "ready";
 
   useEffect(() => { elapsedRef.current = elapsed; }, [elapsed]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 900px)");
+    const updateViewport = () => setIsMobile(media.matches);
+    updateViewport();
+    media.addEventListener("change", updateViewport);
+    return () => media.removeEventListener("change", updateViewport);
+  }, []);
 
   useEffect(() => {
     if (!playing) return;
@@ -134,7 +164,7 @@ export function PlanStoryTemplate({ plan, planHref }: { plan: PlanData; planHref
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [playing, totalDuration]);
 
   useEffect(() => {
     if (!finished) return;
@@ -191,7 +221,7 @@ export function PlanStoryTemplate({ plan, planHref }: { plan: PlanData; planHref
     setFinished(false);
     setElapsed(next);
   };
-  const closingStart = sceneStarts[timeline.length - 1];
+  const closingStart = sceneStarts[presentationTimeline.length - 1];
   const closingSeconds = Math.max(0, Math.ceil((totalDuration - Math.max(elapsed, closingStart)) / 1000));
 
   return <main className={styles.page} data-scene={scene} data-motion="full">
@@ -203,8 +233,8 @@ export function PlanStoryTemplate({ plan, planHref }: { plan: PlanData; planHref
       <SystemScene plan={plan} option={recommended} active={scene === "system"}/>
       <WhyScene plan={plan} option={recommended} active={scene === "why"}/>
       <ClosingScene plan={plan} active={scene === "closing"} seconds={closingSeconds} onOpen={openPlan}/>
-      <OpeningHeaderControls elapsed={elapsed} playing={playing} muted={muted} onToggle={togglePlayback} onToggleMute={toggleMute} onSkip={openPlan} onSeek={seek}/>
+      <OpeningHeaderControls elapsed={elapsed} playing={playing} muted={muted} onToggle={togglePlayback} onToggleMute={toggleMute} onSkip={openPlan} onSeek={seek} timeline={presentationTimeline} sceneStarts={sceneStarts} totalDuration={totalDuration}/>
     </>}
-    <div className={styles.sceneAnnouncement} aria-live="polite">{started ? timeline.find(item => item.id === scene)?.label : "Seu plano está pronto"}</div>
+    <div className={styles.sceneAnnouncement} aria-live="polite">{started ? presentationTimeline.find(item => item.id === scene)?.label : "Seu plano está pronto"}</div>
   </main>;
 }
