@@ -343,3 +343,10 @@
 }
 
 @keyframes setupRevealMobile { from { opacity: 0; filter: blur(10px); transform: translate(-50%,-40%) scale(.9); } to { opacity: 1; filter: none; transform: translate(-50%,-43%) scale(1); } }
+.amplifierGlyph{width:150px;height:74px;position:relative;display:block;border-radius:9px;background:linear-gradient(#343632,#161715);box-shadow:0 14px 24px #0003}
+.amplifierGlyph:before{content:"";position:absolute;left:14px;right:14px;top:12px;height:3px;background:#777a70}
+.amplifierGlyph i{position:absolute;right:19px;top:25px;width:29px;height:29px;border:4px solid #b7a37e;border-radius:50%}
+.amplifierGlyph b{position:absolute;left:19px;bottom:15px;width:6px;height:6px;border-radius:50%;background:#df7745}
+.accessoryGlyph{width:72px;height:52px;display:grid;place-items:center;border:1px solid #b9b3a8;border-radius:10px;background:#fff;color:#56715e;font-size:1rem;font-weight:900;letter-spacing:.08em;box-shadow:0 12px 20px #0002}
+.setupReveal.containSetup{aspect-ratio:16 / 9;background:#201b17}
+.setupReveal.containSetup>img{object-fit:contain}

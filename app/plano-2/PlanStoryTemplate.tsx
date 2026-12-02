@@ -32,9 +32,14 @@ function ProductVisual({ component }: { component: PlanOption["components"][numb
     return <span className={styles.equipmentPhoto}><Image src={component.image} alt={component.imageAlt ?? component.name} fill priority sizes="(max-width: 520px) 42vw, 260px" /></span>;
   }
 
-  return component.type === "turntable"
-    ? <span className={styles.turntableGlyph} aria-hidden="true"><i /><b /></span>
-    : <span className={styles.speakerGlyph} aria-hidden="true"><i /><i /></span>;
+  if (component.type === "turntable") return <span className={styles.turntableGlyph} aria-hidden="true"><i /><b /></span>;
+  if (component.type === "amplifier") return <span className={styles.amplifierGlyph} aria-hidden="true"><i /><b /></span>;
+  if (component.type === "accessory") return <span className={styles.accessoryGlyph} aria-hidden="true">{component.visualLabel ?? "AUX"}</span>;
+  return <span className={styles.speakerGlyph} aria-hidden="true"><i /><i /></span>;
+}
+
+function componentLabel(type: PlanOption["components"][number]["type"]) {
+  return { turntable: "Toca-discos", speakers: "Caixas", amplifier: "Amplificação", accessory: "Acessório" }[type];
 }
 
 function currentScene(elapsed: number): SceneId {
@@ -66,7 +71,8 @@ function OpeningHeaderControls({ elapsed, playing, muted, onToggle, onToggleMute
 }
 
 function ReadyScene({ plan, active, onPlay, onSkip }: { plan: PlanData; active: boolean; onPlay: () => void; onSkip: () => void }) {
-  return <Scene id="ready" active={active}><div className={styles.readyTop}><Brand/><span>Plano #{plan.planId}</span></div><div className={styles.readyBody}><Eyebrow>Preparado especialmente para {plan.clientName}</Eyebrow><h1>Seu plano Toca Certo está pronto.</h1><p>Em menos de um minuto, veja como suas respostas se transformaram em um sistema completo para ouvir seus discos.</p><div className={styles.readyActions}><button type="button" onClick={onPlay}><i aria-hidden="true">▶</i> Assistir à apresentação</button><button type="button" onClick={onSkip}>Abrir o plano completo</button></div></div><div className={styles.readyRecord} aria-hidden="true"><i/><b/></div></Scene>;
+  const draft = plan.status?.toLowerCase().includes("rascunho") ?? false;
+  return <Scene id="ready" active={active}><div className={styles.readyTop}><Brand/><span>Plano #{plan.planId}</span></div><div className={styles.readyBody}><Eyebrow>{draft ? `Rascunho para ${plan.clientName}` : `Preparado especialmente para ${plan.clientName}`}</Eyebrow><h1>{draft ? "O rascunho do seu projeto está pronto." : "Seu plano Toca Certo está pronto."}</h1><p>{draft ? "Veja as opções e os pontos de compatibilidade e preço que ainda precisam de confirmação antes da compra." : "Em menos de um minuto, veja como suas respostas se transformaram em um sistema completo para ouvir seus discos."}</p><div className={styles.readyActions}><button type="button" onClick={onPlay}><i aria-hidden="true">▶</i> {draft ? "Apresentar o rascunho" : "Assistir à apresentação"}</button><button type="button" onClick={onSkip}>{draft ? "Abrir os detalhes e pendências" : "Abrir o plano completo"}</button></div></div><div className={styles.readyRecord} aria-hidden="true"><i/><b/></div></Scene>;
 }
 
 function ProfileScene({ plan, active }: { plan: PlanData; active: boolean }) {
@@ -80,7 +86,7 @@ function DecisionScene({ option, active }: { option: PlanOption; active: boolean
 }
 
 function SystemScene({ plan, option, active }: { plan: PlanData; option: PlanOption; active: boolean }) {
-  return <Scene id="system" active={active}><div className={styles.sceneHeader}><Brand/><span>03 / O sistema recomendado</span></div><div className={styles.systemIntro}><Eyebrow>Não são produtos isolados</Eyebrow><h2>Primeiro, as peças certas. Depois, o sistema completo.</h2></div><div className={`${styles.systemFlow} ${option.setupImage ? styles.componentStage : ""}`}>{option.components.map((component, index) => <div className={styles.componentGroup} key={component.name} style={{ "--index": index } as CSSProperties}><article><ProductVisual component={component}/><div><small>{component.type === "turntable" ? "Toca-discos" : "Caixas ativas"}</small><h3>{component.name}</h3><p>{component.detail}</p>{component.price && <strong>{component.price}</strong>}</div></article></div>)}{!option.setupImage && <div className={styles.totalCard}><small>Sistema completo</small><span>Investimento estimado</span><strong>{option.price}</strong><p>{option.verdict}</p></div>}</div><div className={styles.connectionStrip}>{plan.connection.map((item, index) => <span key={item} style={{ "--index": index } as CSSProperties}>{item}{index < plan.connection.length - 1 && <i aria-hidden="true" />}</span>)}</div>{option.setupImage && <div className={styles.setupReveal}><Image src={option.setupImage} alt={option.setupImageAlt ?? `Setup completo ${option.title}`} fill priority sizes="(max-width: 520px) calc(100vw - 32px), 940px"/><div className={styles.setupPrice}><small>Investimento estimado</small><strong>{option.price}</strong><span>{option.title}</span></div></div>}</Scene>;
+  return <Scene id="system" active={active}><div className={styles.sceneHeader}><Brand/><span>03 / O sistema recomendado</span></div><div className={styles.systemIntro}><Eyebrow>Não são produtos isolados</Eyebrow><h2>Primeiro, as peças certas. Depois, o sistema completo.</h2></div><div className={`${styles.systemFlow} ${option.setupImage ? styles.componentStage : ""}`}>{option.components.map((component, index) => <div className={styles.componentGroup} key={component.name} style={{ "--index": index } as CSSProperties}><article><ProductVisual component={component}/><div><small>{componentLabel(component.type)}</small><h3>{component.name}</h3><p>{component.detail}</p>{component.price && <strong>{component.price}</strong>}</div></article></div>)}{!option.setupImage && <div className={styles.totalCard}><small>Sistema completo</small><span>Investimento estimado</span><strong>{option.price}</strong><p>{option.verdict}</p></div>}</div><div className={styles.connectionStrip}>{plan.connection.map((item, index) => <span key={item} style={{ "--index": index } as CSSProperties}>{item}{index < plan.connection.length - 1 && <i aria-hidden="true" />}</span>)}</div>{option.setupImage && <div className={`${styles.setupReveal} ${option.setupImageFit === "contain" ? styles.containSetup : ""}`}><Image src={option.setupImage} alt={option.setupImageAlt ?? `Setup completo ${option.title}`} fill priority sizes="(max-width: 520px) calc(100vw - 32px), 940px"/><div className={styles.setupPrice}><small>Investimento estimado</small><strong>{option.price}</strong><span>{option.title}</span></div></div>}</Scene>;
 }
 
 function WhyScene({ plan, option, active }: { plan: PlanData; option: PlanOption; active: boolean }) {
@@ -88,7 +94,8 @@ function WhyScene({ plan, option, active }: { plan: PlanData; option: PlanOption
 }
 
 function ClosingScene({ plan, active, seconds, onOpen }: { plan: PlanData; active: boolean; seconds: number; onOpen: () => void }) {
-  return <Scene id="closing" active={active}><div className={styles.sceneHeader}><Brand/><span>05 / Plano completo</span></div><div className={styles.closingStage}><div className={styles.closingRecord} aria-hidden="true"><i/></div><div className={styles.closingContent}><Eyebrow>Apresentação concluída</Eyebrow><h2>Agora conheça todos os detalhes do seu plano.</h2><p>Compare as opções, confira os links de compra, veja como conectar tudo e acompanhe o caminho de evolução do seu sistema.</p><button type="button" onClick={onOpen}>Abrir meu plano completo <span aria-hidden="true">→</span></button><small>{seconds > 0 ? `Abrindo automaticamente em ${seconds}s` : `Abrindo o plano #${plan.planId}…`}</small></div></div></Scene>;
+  const draft = plan.status?.toLowerCase().includes("rascunho") ?? false;
+  return <Scene id="closing" active={active}><div className={styles.sceneHeader}><Brand/><span>05 / {draft ? "Pendências do projeto" : "Plano completo"}</span></div><div className={styles.closingStage}><div className={styles.closingRecord} aria-hidden="true"><i/></div><div className={styles.closingContent}><Eyebrow>{draft ? "Próximo passo" : "Apresentação concluída"}</Eyebrow><h2>{draft ? "Confira o que falta confirmar antes da compra." : "Agora conheça todos os detalhes do seu plano."}</h2><p>{draft ? "Veja os valores, compatibilidade e itens pendentes em cada opção." : "Compare as opções, confira os links de compra, veja como conectar tudo e acompanhe o caminho de evolução do seu sistema."}</p><button type="button" onClick={onOpen}>{draft ? "Abrir rascunho e pendências" : "Abrir meu plano completo"} <span aria-hidden="true">→</span></button><small>{seconds > 0 ? `Abrindo automaticamente em ${seconds}s` : `Abrindo o plano #${plan.planId}…`}</small></div></div></Scene>;
 }
 
 export function PlanStoryTemplate({ plan, planHref }: { plan: PlanData; planHref: string }) {

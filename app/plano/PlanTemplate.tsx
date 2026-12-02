@@ -11,12 +11,13 @@ export type PlanOption = {
   priceNote: string;
   verdict: string;
   operation?: string;
-  components: { type: "turntable" | "speakers"; name: string; detail: string; price?: string; image?: string; imageAlt?: string; offers?: StoreOffer[] }[];
+  components: { type: "turntable" | "speakers" | "amplifier" | "accessory"; name: string; detail: string; price?: string; image?: string; imageAlt?: string; visualLabel?: string; offers?: StoreOffer[] }[];
   strengths: string[];
   limits: string[];
   scores: { sound: number; ease: number; value: number; upgrade: number };
   setupImage?: string;
   setupImageAlt?: string;
+  setupImageFit?: "cover" | "contain";
   featured?: boolean;
   validation?: boolean;
 };
@@ -27,6 +28,10 @@ export type PlanData = {
   clientName: string;
   createdAt: string;
   updatedAt: string;
+  priceCheckStatus?: string;
+  profileNote?: string;
+  recommendationBadge?: string;
+  technicalSources?: { label: string; url: string }[];
   title: string;
   subtitle: string;
   profile: { label: string; value: string }[];
@@ -54,15 +59,20 @@ function ProductVisual({ component }: { component: PlanOption["components"][numb
     return <span className={`${styles.productVisual} ${styles.productPhoto}`}><Image src={component.image} alt={component.imageAlt ?? component.name} fill sizes="110px" /></span>;
   }
 
-  return component.type === "turntable"
-    ? <span className={`${styles.productVisual} ${styles.turntable}`} aria-hidden="true"><i /><b /></span>
-    : <span className={`${styles.productVisual} ${styles.speakers}`} aria-hidden="true"><i /><i /><b /></span>;
+  if (component.type === "turntable") return <span className={`${styles.productVisual} ${styles.turntable}`} aria-hidden="true"><i /><b /></span>;
+  if (component.type === "amplifier") return <span className={`${styles.productVisual} ${styles.amplifier}`} aria-hidden="true"><i /><b /></span>;
+  if (component.type === "accessory") return <span className={`${styles.productVisual} ${styles.accessory}`} aria-hidden="true">{component.visualLabel ?? "AUX"}</span>;
+  return <span className={`${styles.productVisual} ${styles.speakers}`} aria-hidden="true"><i /><i /><b /></span>;
+}
+
+function componentLabel(type: PlanOption["components"][number]["type"]) {
+  return { turntable: "Toca-discos", speakers: "Caixas", amplifier: "Amplificação", accessory: "Acessório" }[type];
 }
 
 function ComponentList({ option }: { option: PlanOption }) {
   return <div className={styles.componentList}>{option.components.map(component => <article key={component.name}>
     <ProductVisual component={component} />
-    <div className={styles.componentInfo}><small>{component.type === "turntable" ? "Toca-discos" : "Caixas ativas"}</small><strong>{component.name}</strong><span>{component.detail}</span></div>
+    <div className={styles.componentInfo}><small>{componentLabel(component.type)}</small><strong>{component.name}</strong><span>{component.detail}</span></div>
     {component.price && <b>{component.price}</b>}
     {component.offers && component.offers.length > 0 && <div className={styles.offerLinks}>{component.offers.map(offer => <a key={`${component.name}-${offer.store}`} href={offer.url} target="_blank" rel="noopener noreferrer nofollow sponsored" className={offer.primary ? styles.primaryOffer : ""}><span>{offer.store}</span>{offer.price && <b>{offer.price}</b>}<i>↗</i></a>)}</div>}
   </article>)}</div>;
@@ -81,7 +91,7 @@ export function PlanTemplate({ plan }: { plan: PlanData }) {
     <div className={styles.shell}>
       <section className={styles.intro}>
         <div><span className={styles.kicker}>Plano personalizado de {plan.clientName}</span><h1>{plan.title}</h1><p>{plan.subtitle}</p></div>
-        <aside><small>Última pesquisa de preços</small><strong>{plan.updatedAt}</strong><span>Valores sujeitos a alteração</span></aside>
+        <aside><small>{plan.status ? "Status do projeto" : "Última pesquisa de preços"}</small><strong>{plan.status ?? plan.updatedAt}</strong><span>{plan.priceCheckStatus ?? "Valores sujeitos a alteração"}</span></aside>
       </section>
 
       <nav className={styles.steps} aria-label="Seções do plano">
@@ -95,11 +105,11 @@ export function PlanTemplate({ plan }: { plan: PlanData }) {
         <article className={`${styles.card} ${styles.profileCard}`}>
           <header><small>Resumo do diagnóstico</small><h2>O sistema que estamos montando</h2></header>
           <div className={styles.profileList}>{plan.profile.map(item => <div key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>
-          <p>O teto informado é tratado como limite, não como meta obrigatória de gasto.</p>
+          <p>{plan.profileNote ?? "O teto informado é tratado como limite, não como meta obrigatória de gasto."}</p>
         </article>
 
         <article className={`${styles.card} ${styles.recommendedCard}`} id="analise">
-          <header><div><small>Opção recomendada</small><h2>{recommended.title}</h2></div><span className={styles.recommendedTag}>Mais segura</span></header>
+          <header><div><small>Opção recomendada</small><h2>{recommended.title}</h2></div><span className={styles.recommendedTag}>{plan.recommendationBadge ?? "Mais segura"}</span></header>
           <ComponentList option={recommended} />
           <div className={styles.investment}><span>Investimento estimado</span><strong>{recommended.price}</strong><small>{recommended.priceNote}</small></div>
           <p>{recommended.verdict}</p>
@@ -140,13 +150,13 @@ export function PlanTemplate({ plan }: { plan: PlanData }) {
         </article>
       </section>
 
-      <section className={`${styles.card} ${styles.recordsSection}`}>
+      {plan.recordDiscovery.options.length > 0 && <section className={`${styles.card} ${styles.recordsSection}`}>
         <header><div><small>Próximos discos para o seu sistema</small><h2>Continue sua coleção com escolhas mais alinhadas ao seu gosto</h2></div><p>{plan.recordDiscovery.profile}</p></header>
         <div className={styles.recordGrid}>{plan.recordDiscovery.options.map(item => <article key={item.title}>
           <span>{item.eyebrow}</span><h3>{item.title}</h3><p>{item.copy}</p><a href={item.url} target="_blank" rel={`noopener noreferrer${item.affiliate ? " nofollow sponsored" : ""}`}>{item.cta} <i>↗</i></a>
         </article>)}</div>
         <small className={styles.affiliateNotice}>Alguns links desta seção podem gerar comissão para o Toca Certo, sem alterar o preço pago por você. As indicações continuam sendo selecionadas conforme seu perfil e preferências.</small>
-      </section>
+      </section>}
 
       <section className={`${styles.card} ${styles.alternatives}`}>
         <header><div><small>Pesquisa ampliada</small><h2>Outras combinações mapeadas</h2></div><p>Servem como plano B para mudança de estoque, preço ou prioridade.</p></header>
@@ -158,8 +168,13 @@ export function PlanTemplate({ plan }: { plan: PlanData }) {
         <div>{plan.upgrades.map(item => <article key={item.phase}><b>{item.phase}</b><span><strong>{item.title}</strong><p>{item.copy}</p></span></article>)}</div>
       </section>
 
+      {plan.technicalSources && plan.technicalSources.length > 0 && <section className={`${styles.card} ${styles.sources}`}>
+        <header><small>Referências técnicas</small><h2>Especificações consultadas</h2></header>
+        <ul>{plan.technicalSources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}<i aria-hidden="true">↗</i></a></li>)}</ul>
+      </section>}
+
       <section className={styles.disclaimer}>
-        <div><strong>Sobre esta primeira versão</strong><p>Este plano usa preços e informações reunidos para o caso piloto. Antes da compra, estoque, vendedor, frete, forma de pagamento e especificações devem ser reconfirmados. Alguns links podem gerar comissão para o Toca Certo, sem alterar o preço pago.</p></div>
+        <div><strong>Sobre esta versão do projeto</strong><p>Os valores são indicativos. Antes da compra, confirme estoque, vendedor, frete, forma de pagamento, garantia e especificações. Alguns links podem gerar comissão para o Toca Certo, sem alterar o preço pago.</p></div>
         <a href="mailto:vitor_bonatto@hotmail.com?subject=Dúvidas sobre meu plano Toca Certo">Enviar uma dúvida ou pedir revisão <span>→</span></a>
       </section>
     </div>
