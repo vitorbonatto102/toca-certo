@@ -134,7 +134,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     id: "vedo-power-amplifier-300w-x2",
     category: "Amplificador de potência",
     brand: "VEDO",
-    model: "Amplificador de Potência Hi-Fi 300 W x 2",
+    model: "Amplificador Final Hi-Fi 300 W x 2, 2–8 Ω, Classe D, bivolt",
     offers: [
       { store: "Shopee", url: "https://s.shopee.com.br/8fUL7W5HMr", price: "R$ 322,05 no Pix", checkedAt: "02/12/2026", primary: true, affiliate: true, note: "Link afiliado do acervo; oferta encontrada na loja TEYUN Oficial, frete e estoque a confirmar" },
     ],
