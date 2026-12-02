@@ -350,6 +350,9 @@
 .accessoryGlyph{width:72px;height:52px;display:grid;place-items:center;border:1px solid #b9b3a8;border-radius:10px;background:#fff;color:#56715e;font-size:1rem;font-weight:900;letter-spacing:.08em;box-shadow:0 12px 20px #0002}
 .setupReveal.containSetup{aspect-ratio:16 / 9;background:#201b17}
 .setupReveal.containSetup>img{object-fit:contain}
+.system .setupPrice{opacity:0}
+.system.active .setupPrice{animation:setupPriceReveal 1s 4.2s cubic-bezier(.2,.72,.2,1) forwards}
+@keyframes setupPriceReveal{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 
 .system .setupPrice{top:clamp(100px,18vh,160px);right:auto;left:50%;width:min(540px,calc(100% - 48px));min-width:0;transform:translateX(-50%);padding:.75rem 1rem}
 .system .setupReveal.containSetup{top:59%;width:min(940px,calc(100% - 48px));max-height:none;aspect-ratio:16 / 9;transform:translate(-50%,-50%) scale(.9)}
@@ -365,6 +368,7 @@
   .system .setupReveal.containSetup{top:59%;width:calc(100% - 32px)}
   .system.active .componentStage,.system.active:has(.setupReveal) .systemIntro,.system.active:has(.setupReveal) .connectionStrip{animation-delay:5.8s}
   .system.active .setupReveal.containSetup{animation-delay:6.15s}
+  .system.active .setupPrice{animation-delay:6.15s}
 }
 
 @media(max-width:520px){
