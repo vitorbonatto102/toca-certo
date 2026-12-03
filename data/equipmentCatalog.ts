@@ -42,7 +42,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     imageAlt: "Toca-discos Audio-Technica AT-LP60X-BK preto",
     offers: [
       { store: "Amazon", url: "https://link.amazon/B09I5G1i5", price: "R$ 1.199", checkedAt: "04/08/2026", primary: true },
-      { store: "Amazon", url: "https://link.amazon/B03VRyQIv", checkedAt: "02/12/2026", affiliate: true, note: "Link afiliado fornecido no projeto Joaozinho; preço a confirmar" },
+      { store: "Amazon", url: "https://link.amazon/B03VRyQIv", price: "A partir de R$ 1.380,00", checkedAt: "03/12/2026", affiliate: true, note: "Oferta do AT-LP60X-GM, grafite" },
       { store: "Mercado Livre", url: "https://meli.la/129bATd", price: "R$ 1.246", checkedAt: "04/08/2026", note: "Opção secundária" },
       { store: "Magazine Luiza", url: "https://magazineluiza.onelink.me/589508454/ke6he3it", checkedAt: "06/08/2026", note: "Link de afiliado Magalu" },
     ],
@@ -137,7 +137,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     model: "Amplificador Final Hi-Fi 300 W x 2, 2–8 Ω, Classe D, bivolt",
     offers: [
       { store: "Shopee", url: "https://s.shopee.com.br/8fUL7W5HMr", price: "R$ 322,05 no Pix", checkedAt: "02/12/2026", primary: true, affiliate: true, note: "Link afiliado do acervo; oferta encontrada na loja TEYUN Oficial, frete e estoque a confirmar" },
-      { store: "Amazon", url: "https://link.amazon/B08L2O9GR", checkedAt: "02/12/2026", affiliate: true, note: "Link afiliado enviado pelo usuário; oferta, vendedor e preço a confirmar" },
+      { store: "Amazon", url: "https://link.amazon/B08L2O9GR", price: "Consulte o preço na loja", checkedAt: "03/12/2026", affiliate: true, note: "Anúncio do VDV66016, sem preço identificado na consulta" },
     ],
     notes: ["Potência e faixa de impedância anunciadas: 300 W x 2 e 2–8 Ω", "Bivolt", "Baixa distorção e entradas balanceadas segundo o anúncio", "Validar medições, conectores e potência real antes de recomendar"],
   },

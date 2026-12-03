@@ -150,18 +150,10 @@ export function PlanTemplate({ plan }: { plan: PlanData }) {
         </article>
       </section>
 
-      {plan.recordDiscovery.options.length > 0 && <section className={`${styles.card} ${styles.recordsSection}`}>
-        <header><div><small>Próximos discos para o seu sistema</small><h2>Continue sua coleção com escolhas mais alinhadas ao seu gosto</h2></div><p>{plan.recordDiscovery.profile}</p></header>
-        <div className={styles.recordGrid}>{plan.recordDiscovery.options.map(item => <article key={item.title}>
-          <span>{item.eyebrow}</span><h3>{item.title}</h3><p>{item.copy}</p><a href={item.url} target="_blank" rel={`noopener noreferrer${item.affiliate ? " nofollow sponsored" : ""}`}>{item.cta} <i>↗</i></a>
-        </article>)}</div>
-        <small className={styles.affiliateNotice}>Alguns links desta seção podem gerar comissão para o Toca Certo, sem alterar o preço pago por você. As indicações continuam sendo selecionadas conforme seu perfil e preferências.</small>
-      </section>}
-
-      <section className={`${styles.card} ${styles.alternatives}`}>
+      {plan.alternatives.length > 0 && <section className={`${styles.card} ${styles.alternatives}`}>
         <header><div><small>Pesquisa ampliada</small><h2>Outras combinações mapeadas</h2></div><p>Servem como plano B para mudança de estoque, preço ou prioridade.</p></header>
         <div>{plan.alternatives.map(item => <article key={item.name}><strong>{item.name}</strong><b>{item.total}</b><span>{item.assessment}</span>{item.offers && <div className={styles.offerLinks}>{item.offers.map(offer => <a key={`${item.name}-${offer.store}`} href={offer.url} target="_blank" rel="noopener noreferrer nofollow sponsored" className={offer.primary ? styles.primaryOffer : ""}><span>Ver no {offer.store}</span>{offer.price && <b>{offer.price}</b>}<i>↗</i></a>)}</div>}</article>)}</div>
-      </section>
+      </section>}
 
       <section className={styles.upgrades}>
         <header className={styles.sectionTitle}><span>Caminho de evolução</span><h2>Começar agora sem comprar tudo outra vez depois.</h2></header>
@@ -173,8 +165,15 @@ export function PlanTemplate({ plan }: { plan: PlanData }) {
         <ul>{plan.technicalSources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}<i aria-hidden="true">↗</i></a></li>)}</ul>
       </section>}
 
+      {plan.recordDiscovery.options.length > 0 && <section className={`${styles.card} ${styles.recordsSection}`}>
+        <header><div><small>Próximos discos para a sua coleção</small><h2>Onde encontrar discos e acompanhar ofertas</h2></div><p>{plan.recordDiscovery.profile}</p></header>
+        <div className={styles.recordGrid}>{plan.recordDiscovery.options.map(item => <article key={item.title}>
+          <span>{item.eyebrow}</span><h3>{item.title}</h3><p>{item.copy}</p><a href={item.url} target="_blank" rel={`noopener noreferrer${item.affiliate ? " nofollow sponsored" : ""}`}>{item.cta} <i>↗</i></a>
+        </article>)}</div>
+      </section>}
+
       <section className={styles.disclaimer}>
-        <div><strong>Sobre esta versão do projeto</strong><p>Os valores são indicativos. Antes da compra, confirme estoque, vendedor, frete, forma de pagamento, garantia e especificações. Alguns links podem gerar comissão para o Toca Certo, sem alterar o preço pago.</p></div>
+        <div><strong>Antes de comprar</strong><p>Os valores são indicativos. Antes da compra, confirme estoque, vendedor, frete, forma de pagamento, garantia e especificações. Alguns links podem gerar comissão para o Toca Certo, sem alterar o preço pago.</p></div>
         <a href="mailto:vitor_bonatto@hotmail.com?subject=Dúvidas sobre meu plano Toca Certo">Enviar uma dúvida ou pedir revisão <span>→</span></a>
       </section>
     </div>
