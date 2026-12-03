@@ -20,7 +20,7 @@ const musicVolume = 0.22;
 type SceneId = "ready" | TimelineItem["id"];
 
 function Brand() {
-  return <span className={styles.brand}><span className={styles.brandDisc} aria-hidden="true"><i /></span><span><strong>Toca Certo</strong><small>O plano certo para o seu som em vinil</small></span></span>;
+  return <span className={styles.brand}><span className={styles.brandLogo}><Image src="/toca-certo-logo.png" alt="Toca Certo" width={1018} height={1018} /></span><small>O plano certo para o seu som em vinil</small></span>;
 }
 
 function Eyebrow({ children }: { children: ReactNode }) {

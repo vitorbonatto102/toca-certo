@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function QuestionnaireSentPage() {
   return <main className="page successPage">
-    <header className="top"><div><i className="logo" aria-hidden="true"><b /></i><span>Toca Certo</span></div><small>● Diagnóstico enviado</small></header>
+    <header className="top"><div><span className="officialHeaderLogo"><img src="/toca-certo-logo.png" alt="Toca Certo" width="1018" height="1018" /></span></div><small>● Diagnóstico enviado</small></header>
     <section className="success successV2">
       <div className="successHero">
         <div className="successIcon">✓</div>

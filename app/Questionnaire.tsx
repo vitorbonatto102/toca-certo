@@ -153,7 +153,7 @@ export function Questionnaire() {
     setError("");
   }
   if (!started) return <main className="landing">
-    <header className="brand"><Logo /><span>Toca Certo</span><mark>Pós-compra · teste</mark></header>
+    <header className="brand"><Logo /><mark>Pós-compra · teste</mark></header>
     <section className="hero">
       <div className="eyebrow">Seu sistema começa com as perguntas certas</div>
       <h1>Vamos descobrir o setup que faz sentido para você.</h1>
@@ -240,8 +240,8 @@ export function Questionnaire() {
   </main>;
 }
 
-function Logo() { return <i className="logo" aria-hidden="true"><b /></i>; }
-function Top({ beta = "Rascunho salvo" }: { beta?: string }) { return <header className="top"><div><Logo/><span>Toca Certo</span></div><small>● {beta}</small></header>; }
+function Logo() { return <span className="officialHeaderLogo"><img src="/toca-certo-logo.png" alt="Toca Certo" width="1018" height="1018" /></span>; }
+function Top({ beta = "Rascunho salvo" }: { beta?: string }) { return <header className="top"><div><Logo/></div><small>● {beta}</small></header>; }
 function Record() { return <div className="record" aria-hidden="true"><i/><i/><i/><b><span>SEU<br/>SETUP</span></b></div>; }
 function Intro({n,title,text}:{n:string;title:string;text:string}) { return <div className="intro"><b>{n}</b><div><h1>{title}</h1><p>{text}</p></div></div>; }
 function Panel({children}:{children:React.ReactNode}) { return <div className="panel">{children}</div>; }
