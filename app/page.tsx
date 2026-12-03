@@ -81,6 +81,7 @@ export default function Home() {
           </p>
           <a className="v2-button" href={CHECKOUT_URL} data-cta="principal">Quero montar meu sistema certo <span>→</span></a>
           <small className="v2-hero-simple-meta">Pagamento único de R$ 67 <i>·</i> Tudo online</small>
+          <a className="v2-free-estimate" href="/quanto-custa-um-setup-de-vinil">Ainda não sabe quanto precisa investir? Faça a estimativa gratuita.</a>
         </div>
       </div>
     </section>
