@@ -73,21 +73,21 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     id: "tomate-speakers-joaozinho",
     category: "Caixas de som",
     brand: "Tomate",
-    model: "Modelo do anúncio a identificar",
+    model: "MTS 2026",
     offers: [
-      { store: "Mercado Livre", url: "https://meli.la/11yLeoZ", checkedAt: "02/12/2026", affiliate: true, primary: true, note: "Link afiliado fornecido no projeto Joaozinho; modelo, conexões e preço a confirmar" },
+      { store: "Mercado Livre", url: "https://meli.la/2ypRAHx", price: "R$ 593,00", checkedAt: "03/12/2026", affiliate: true, primary: true },
     ],
-    notes: ["Produto indicado como alternativa à MR3 por custo-benefício", "Confirmar o modelo e as conexões na oferta antes de recomendar"],
+    notes: ["Conferir as conexões antes da compra"],
   },
   fosiAmplifier: {
     id: "fosi-amplifier-joaozinho",
     category: "Amplificador de potência",
     brand: "Fosi Audio",
-    model: "Modelo do link curto a confirmar",
+    model: "MC331",
     offers: [
-      { store: "Mercado Livre", url: "https://meli.la/2tojxFx", checkedAt: "02/12/2026", primary: true, affiliate: true, note: "Link afiliado enviado pelo usuário; modelo, oferta e preço a confirmar" },
+      { store: "Mercado Livre", url: "https://meli.la/2tojxFx", price: "R$ 929,00", checkedAt: "03/12/2026", primary: true, affiliate: true },
     ],
-    notes: ["O cliente informa que o modelo escolhido já tem Bluetooth de transmissão", "Confirmar modelo e saída para fones no anúncio"],
+    notes: ["Bluetooth de recepção e saída de 3,5 mm para fones, conforme o fabricante"],
   },
   audiotechAut01: {
     id: "audiotech-aut01",
@@ -136,8 +136,8 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     brand: "VEDO",
     model: "Amplificador Final Hi-Fi 300 W x 2, 2–8 Ω, Classe D, bivolt",
     offers: [
-      { store: "Shopee", url: "https://s.shopee.com.br/8fUL7W5HMr", price: "R$ 322,05 no Pix", checkedAt: "02/12/2026", primary: true, affiliate: true, note: "Link afiliado do acervo; oferta encontrada na loja TEYUN Oficial, frete e estoque a confirmar" },
-      { store: "Amazon", url: "https://link.amazon/B08L2O9GR", price: "Consulte o preço na loja", checkedAt: "03/12/2026", affiliate: true, note: "Anúncio do VDV66016, sem preço identificado na consulta" },
+      { store: "Amazon", url: "https://link.amazon/B08L2O9GR", price: "R$ 304,00 no Pix", checkedAt: "03/12/2026", primary: true, affiliate: true, note: "Anúncio do VDV66016" },
+      { store: "Shopee", url: "https://s.shopee.com.br/8fUL7W5HMr", price: "R$ 322,05 no Pix", checkedAt: "02/12/2026", affiliate: true, note: "Link afiliado do acervo; oferta encontrada na loja TEYUN Oficial, frete e estoque a confirmar" },
     ],
     notes: ["Potência e faixa de impedância anunciadas: 300 W x 2 e 2–8 Ω", "Bivolt", "Baixa distorção e entradas balanceadas segundo o anúncio", "Validar medições, conectores e potência real antes de recomendar"],
   },
