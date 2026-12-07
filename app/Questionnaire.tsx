@@ -5,6 +5,7 @@ import { ChangeEvent, useEffect, useMemo, useState } from "react";
 type Answers = Record<string, string | string[]>;
 const FORM_ENDPOINT = "https://formsubmit.co/ajax/vitor_bonatto@hotmail.com";
 const FORM_URL = "https://toca-certo.vercel.app/questionario";
+const WHATSAPP_NUMBER = "555591572718";
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 const initial: Answers = {
@@ -64,6 +65,7 @@ export function Questionnaire() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [deliveryUnavailable, setDeliveryUnavailable] = useState(false);
 
   useEffect(() => {
     const raw = localStorage.getItem("setup-vinil-form");
@@ -82,7 +84,7 @@ export function Questionnaire() {
 
   const get = (key: string) => answers[key] as string;
   const list = (key: string) => answers[key] as string[];
-  const set = (key: string, value: string | string[]) => { setAnswers(a => ({ ...a, [key]: value })); setError(""); };
+  const set = (key: string, value: string | string[]) => { setAnswers(a => ({ ...a, [key]: value })); setError(""); setDeliveryUnavailable(false); };
 
   const summary = useMemo(() => {
     const lines = Object.entries(answers).filter(([,v]) => Array.isArray(v) ? v.length : v.trim()).map(([k,v]) => `${labels[k]}: ${Array.isArray(v) ? v.join(", ") : v}`);
@@ -108,6 +110,7 @@ export function Questionnaire() {
     if (step === steps.length - 1) {
       setSubmitting(true);
       setError("");
+      setDeliveryUnavailable(false);
       try {
         const formData = new FormData();
         Object.entries(answers).forEach(([key, value]) => {
@@ -121,26 +124,39 @@ export function Questionnaire() {
         formData.append("Resumo completo", summary);
         files.forEach(file => formData.append("attachment", file, file.name));
 
-        const response = await fetch(FORM_ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: formData });
-        const result = await response.json().catch(() => null);
-        if (!response.ok || result?.success === false || result?.success === "false") {
-          const providerMessage = typeof result?.message === "string" ? result.message : "";
-          throw new Error(providerMessage || `Falha no envio (${response.status})`);
+        let lastFailure: Error | null = null;
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          if (attempt > 0) await new Promise(resolve => window.setTimeout(resolve, attempt === 1 ? 2500 : 6000));
+          try {
+            const response = await fetch(FORM_ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: formData });
+            const result = await response.json().catch(() => null);
+            if (response.ok && result?.success !== false && result?.success !== "false") {
+              lastFailure = null;
+              break;
+            }
+            const providerMessage = typeof result?.message === "string" ? result.message : "";
+            lastFailure = new Error(providerMessage || `Falha temporária no envio (${response.status})`);
+            if (response.status < 500 && response.status !== 429) break;
+          } catch (requestError) {
+            lastFailure = requestError instanceof Error ? requestError : new Error("Falha de conexão");
+          }
         }
+        if (lastFailure) throw lastFailure;
 
         setDone(true);
         localStorage.removeItem("setup-vinil-form");
         window.location.assign("/questionario/enviado");
       } catch (submissionError) {
         console.error("Falha ao enviar o questionário:", submissionError);
-        setError("Não conseguimos enviar agora. Suas respostas continuam salvas neste dispositivo. Tente novamente em alguns instantes.");
+        setDeliveryUnavailable(true);
+        setError("O serviço de envio está temporariamente fora do ar. Suas respostas continuam salvas neste dispositivo — não é necessário preencher tudo novamente.");
       } finally {
         setSubmitting(false);
       }
     } else setStep(s => s + 1);
     scrollTo({ top: 0, behavior: "smooth" });
   }
-  function back() { setError(""); setStep(s => Math.max(0, s - 1)); scrollTo({ top: 0, behavior: "smooth" }); }
+  function back() { setError(""); setDeliveryUnavailable(false); setStep(s => Math.max(0, s - 1)); scrollTo({ top: 0, behavior: "smooth" }); }
   function chooseFiles(e: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(e.target.files || []);
     if (selected.reduce((total, file) => total + file.size, 0) > MAX_UPLOAD_BYTES) {
@@ -151,6 +167,7 @@ export function Questionnaire() {
     }
     setFiles(selected);
     setError("");
+    setDeliveryUnavailable(false);
   }
   if (!started) return <main className="landing">
     <header className="brand"><Logo /><mark>Pós-compra · teste</mark></header>
@@ -235,6 +252,10 @@ export function Questionnaire() {
         <div className="bonus"><mark>Opcional</mark><h2>Depois do setup, os discos</h2><p>Estes itens não alteram o diagnóstico técnico, mas ajudam a personalizar as indicações para a sua coleção.</p><label>Quer receber sugestões de discos?</label><Radio name="records" value={get("records")} change={v=>set("records",v)} columns={2} options={opts("Sim","Não")} />{get("records") === "Sim" && <div className="musicProfile"><label>Quais gêneros e artistas você mais escuta?</label><textarea value={get("musicTaste")} onChange={e=>set("musicTaste",e.target.value)} placeholder="Ex.: MPB, jazz e rock brasileiro. Tim Maia, Gal Costa, Clube da Esquina…" rows={3}/><label>Tem algum disco que gostaria de encontrar?</label><textarea value={get("recordWishlist")} onChange={e=>set("recordWishlist",e.target.value)} placeholder="Escreva títulos ou artistas que estão na sua lista de desejos…" rows={3}/></div>}<label>Quer conhecer futuramente o Grupo de Garimpo da Vivinil?</label><Radio name="garimpo" value={get("garimpo")} change={v=>set("garimpo",v)} columns={2} options={opts("Sim, tenho interesse","Agora não")} /></div>
       </>}
       {error && <div className="error" role="alert">{error}</div>}
+      {deliveryUnavailable && <div className="deliveryFallback">
+        <p>Você pode tentar o envio novamente sem perder as respostas ou me avisar pelo WhatsApp para continuarmos por lá.</p>
+        <div><button type="button" className="secondary" onClick={next} disabled={submitting}>Tentar enviar novamente</button><a href={`https://api.whatsapp.com/send/?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(`Olá! Tentei enviar meu diagnóstico Toca Certo, mas o serviço de envio está fora do ar. Meu nome é ${get("name")}.`)}`} target="_blank" rel="noopener noreferrer">Avisar pelo WhatsApp</a></div>
+      </div>}
       <footer>{step > 0 ? <button className="secondary" onClick={back} disabled={submitting}>← Voltar</button> : <button className="text" onClick={()=>setStarted(false)}>Sair</button>}<button className="primary" onClick={next} disabled={submitting}>{submitting?"Enviando…":step===5?"Enviar diagnóstico":"Continuar"} <b>→</b></button></footer>
     </form></div>
   </main>;
