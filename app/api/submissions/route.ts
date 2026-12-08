@@ -85,6 +85,21 @@ function validEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
+export async function GET() {
+  try {
+    const supabase = getSupabase();
+    const { error } = await supabase.from(TABLE).select("id", { count: "exact", head: true });
+    if (error) {
+      console.error("Falha na verificação do banco:", error);
+      return NextResponse.json({ ok: false, stage: "database", code: error.code || "database_error" }, { status: 503 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Falha na configuração do Supabase:", error);
+    return NextResponse.json({ ok: false, stage: "configuration" }, { status: 503 });
+  }
+}
+
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Origem não permitida." }, { status: 403 });
 
