@@ -3,10 +3,9 @@
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 
 type Answers = Record<string, string | string[]>;
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/vitor_bonatto@hotmail.com";
-const FORM_URL = "https://toca-certo.vercel.app/questionario";
 const WHATSAPP_NUMBER = "555591572718";
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_UPLOAD_FILES = 8;
 
 const initial: Answers = {
   turntable: "", journey: "", turntableModel: "", speakers: "", speakerType: "",
@@ -112,40 +111,79 @@ export function Questionnaire() {
       setError("");
       setDeliveryUnavailable(false);
       try {
-        const formData = new FormData();
-        Object.entries(answers).forEach(([key, value]) => {
-          const formatted = Array.isArray(value) ? value.join(", ") : value.trim();
-          if (formatted) formData.append(labels[key] ?? key, formatted);
-        });
-        formData.append("_replyto", get("email").trim());
-        formData.append("_subject", `Novo diagnóstico Toca Certo — ${get("name").trim()}`);
-        formData.append("_template", "table");
-        formData.append("_url", FORM_URL);
-        formData.append("Resumo completo", summary);
-        files.forEach(file => formData.append("attachment", file, file.name));
-
+        const submissionId = crypto.randomUUID();
+        const payload = {
+          submissionId,
+          kind: "diagnostico",
+          source: "questionario-pos-compra",
+          name: get("name").trim(),
+          email: get("email").trim(),
+          phone: get("contact").trim(),
+          answers,
+          summary,
+          marketingConsent: get("garimpo") === "Sim, tenho interesse",
+          files: files.map((file, index) => ({ name: file.name, type: file.type, size: file.size, index })),
+        };
+        let created: { ok: boolean; id: string; uploads: Array<{ index: number; path: string; signedUrl: string }>; attachmentWarning?: boolean } | null = null;
         let lastFailure: Error | null = null;
         for (let attempt = 0; attempt < 3; attempt += 1) {
-          if (attempt > 0) await new Promise(resolve => window.setTimeout(resolve, attempt === 1 ? 2500 : 6000));
+          if (attempt > 0) await new Promise(resolve => window.setTimeout(resolve, attempt === 1 ? 1500 : 3500));
           try {
-            const response = await fetch(FORM_ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: formData });
+            const response = await fetch("/api/submissions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify(payload),
+            });
             const result = await response.json().catch(() => null);
-            if (response.ok && result?.success !== false && result?.success !== "false") {
+            if (response.ok && result?.ok && result?.id) {
+              created = result;
               lastFailure = null;
               break;
             }
-            const providerMessage = typeof result?.message === "string" ? result.message : "";
+            const providerMessage = typeof result?.error === "string" ? result.error : "";
             lastFailure = new Error(providerMessage || `Falha temporária no envio (${response.status})`);
             if (response.status < 500 && response.status !== 429) break;
           } catch (requestError) {
             lastFailure = requestError instanceof Error ? requestError : new Error("Falha de conexão");
           }
         }
-        if (lastFailure) throw lastFailure;
+        if (lastFailure || !created) throw lastFailure || new Error("Não foi possível confirmar o envio.");
+
+        let attachmentWarning = Boolean(created.attachmentWarning) || created.uploads.length !== files.length;
+        const uploadResults = await Promise.all(created.uploads.map(async upload => {
+          const file = files[upload.index];
+          if (!file) return { path: upload.path, success: false, error: "Arquivo não encontrado no navegador" };
+          try {
+            const response = await fetch(upload.signedUrl, {
+              method: "PUT",
+              headers: { "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" },
+              body: file,
+            });
+            if (!response.ok) return { path: upload.path, success: false, error: `Falha no upload (${response.status})` };
+            return { path: upload.path, success: true };
+          } catch {
+            return { path: upload.path, success: false, error: "Falha de conexão durante o upload" };
+          }
+        }));
+        if (uploadResults.some(result => !result.success)) attachmentWarning = true;
+
+        if (files.length) {
+          try {
+            const finalizeResponse = await fetch("/api/submissions", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ id: created.id, uploads: uploadResults }),
+            });
+            const finalized = await finalizeResponse.json().catch(() => null);
+            if (!finalizeResponse.ok || finalized?.attachmentWarning) attachmentWarning = true;
+          } catch {
+            attachmentWarning = true;
+          }
+        }
 
         setDone(true);
         localStorage.removeItem("setup-vinil-form");
-        window.location.assign("/questionario/enviado");
+        window.location.assign(`/questionario/enviado${attachmentWarning ? "?anexos=pendentes" : ""}`);
       } catch (submissionError) {
         console.error("Falha ao enviar o questionário:", submissionError);
         setDeliveryUnavailable(true);
@@ -159,6 +197,12 @@ export function Questionnaire() {
   function back() { setError(""); setDeliveryUnavailable(false); setStep(s => Math.max(0, s - 1)); scrollTo({ top: 0, behavior: "smooth" }); }
   function chooseFiles(e: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(e.target.files || []);
+    if (selected.length > MAX_UPLOAD_FILES) {
+      setFiles([]);
+      setError(`Escolha no máximo ${MAX_UPLOAD_FILES} fotos.`);
+      e.target.value = "";
+      return;
+    }
     if (selected.reduce((total, file) => total + file.size, 0) > MAX_UPLOAD_BYTES) {
       setFiles([]);
       setError("As fotos ultrapassam 10 MB no total. Escolha menos arquivos ou imagens menores.");

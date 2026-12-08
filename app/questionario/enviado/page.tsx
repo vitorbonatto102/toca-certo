@@ -6,7 +6,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function QuestionnaireSentPage() {
+export default async function QuestionnaireSentPage({ searchParams }: { searchParams: Promise<{ anexos?: string }> }) {
+  const params = await searchParams;
+  const attachmentWarning = params.anexos === "pendentes";
+
   return <main className="page successPage">
     <header className="top"><div><span className="officialHeaderLogo"><img src="/toca-certo-logo.png" alt="Toca Certo" width="1018" height="1018" /></span></div><small>● Diagnóstico enviado</small></header>
     <section className="success successV2">
@@ -14,7 +17,9 @@ export default function QuestionnaireSentPage() {
         <div className="successIcon">✓</div>
         <div className="eyebrow">Diagnóstico recebido</div>
         <h1>Envio concluído.<br/><em>Agora é com a gente.</em></h1>
-        <p>Suas respostas e os anexos foram enviados com sucesso. Vamos analisar cada detalhe antes de montar uma recomendação para a sua realidade.</p>
+        <p>{attachmentWarning
+          ? "Suas respostas foram recebidas. Algumas fotos podem não ter concluído o envio; se elas forem necessárias para a análise, entraremos em contato."
+          : "Suas respostas e os anexos foram enviados com sucesso. Vamos analisar cada detalhe antes de montar uma recomendação para a sua realidade."}</p>
       </div>
       <div className="successSteps">
         <article><b>01</b><span>Recebido agora</span><p>Seu diagnóstico chegou e já está pronto para análise.</p></article>

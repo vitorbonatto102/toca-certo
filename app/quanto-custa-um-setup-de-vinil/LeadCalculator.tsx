@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import styles from "./LeadCalculator.module.css";
 
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/vitor_bonatto@hotmail.com";
-const FORM_URL = "https://toca-certo.vercel.app/quanto-custa-um-setup-de-vinil";
 const CHECKOUT_URL = "https://pay.hotmart.com/C107758982C";
 const STORAGE_KEY = "toca-certo-estimativa";
 
@@ -185,23 +183,23 @@ export function LeadCalculator() {
     const timeout = window.setTimeout(() => controller.abort(), 25000);
 
     try {
-      const formData = new FormData();
-      formData.append("Nome", answers.name.trim());
-      formData.append("email", answers.email.trim());
-      formData.append("_replyto", answers.email.trim());
-      formData.append("Situação atual", answers.situation);
-      formData.append("Equipamentos existentes", answers.equipment);
-      formData.append("Orçamento inicial", answers.budget);
-      formData.append("Prioridade", answers.priority);
-      formData.append("Autorizou conteúdos e oportunidades", answers.marketing ? "Sim" : "Não");
-      formData.append("Resultado", `${calculated.title} Faixa: ${calculated.range}. Arquitetura: ${calculated.architecture}.`);
-      formData.append("_subject", `Novo lead da estimativa Toca Certo — ${answers.name.trim()}`);
-      formData.append("_template", "table");
-      formData.append("_url", FORM_URL);
-
-      const response = await fetch(FORM_ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: formData, signal: controller.signal });
+      const response = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          submissionId: crypto.randomUUID(),
+          kind: "lead",
+          source: "estimativa-gratuita",
+          name: answers.name.trim(),
+          email: answers.email.trim(),
+          answers: { ...answers, result: calculated },
+          summary: `${calculated.title} Faixa: ${calculated.range}. Arquitetura: ${calculated.architecture}.`,
+          marketingConsent: answers.marketing,
+        }),
+        signal: controller.signal,
+      });
       const data = await response.json().catch(() => null);
-      if (!response.ok || data?.success === false || data?.success === "false") throw new Error("Falha na captura");
+      if (!response.ok || !data?.ok) throw new Error("Falha na captura");
       localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
       console.error("Não foi possível registrar o lead:", error);
