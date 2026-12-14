@@ -357,6 +357,12 @@
 
 .system .setupPrice{top:clamp(100px,18vh,160px);right:auto;left:50%;width:min(540px,calc(100% - 48px));min-width:0;transform:translateX(-50%);padding:.75rem 1rem}
 .system .setupReveal.containSetup{top:59%;width:min(940px,calc(100% - 48px));max-height:none;aspect-ratio:16 / 9;transform:translate(-50%,-50%) scale(.9)}
+/* Keep a 16:9 photo below the price on shorter laptop and tablet screens. */
+@media (min-width: 521px) {
+  .system .setupReveal.containSetup {
+    max-width: max(352px, calc((82svh - 260px) * 16 / 9));
+  }
+}
 .system .setupReveal.containSetup::after{display:none}
 .system.active .setupReveal.containSetup{animation-name:setupRevealWide}
 @keyframes setupRevealWide{from{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(.9)}to{opacity:1;filter:none;transform:translate(-50%,-50%) scale(1)}}

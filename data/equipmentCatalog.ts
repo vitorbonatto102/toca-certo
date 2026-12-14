@@ -19,6 +19,15 @@ export type EquipmentRecord = {
   notes?: string[];
 };
 
+export const atLp60xBkAmazon: StoreOffer = {
+  store: "Amazon",
+  url: "https://link.amazon/B09I5G1i5",
+  price: "R$ 1.414,00 no Pix",
+  checkedAt: "14/12/2026",
+  primary: true,
+  affiliate: true,
+};
+
 export const equipmentCatalog: Record<string, EquipmentRecord> = {
   polyvoxXtd67: {
     id: "polyvox-xtd-67",
@@ -41,7 +50,7 @@ export const equipmentCatalog: Record<string, EquipmentRecord> = {
     image: "/equipment/at-lp60x-bk.webp",
     imageAlt: "Toca-discos Audio-Technica AT-LP60X-BK preto",
     offers: [
-      { store: "Amazon", url: "https://link.amazon/B09I5G1i5", price: "R$ 1.199", checkedAt: "04/08/2026", primary: true },
+      { store: "Amazon", url: atLp60xBkAmazon.url, price: "R$ 1.199", checkedAt: "04/08/2026", primary: true },
       { store: "Amazon", url: "https://link.amazon/B03VRyQIv", price: "A partir de R$ 1.380,00", checkedAt: "03/12/2026", affiliate: true, note: "Oferta do AT-LP60X-GM, grafite" },
       { store: "Mercado Livre", url: "https://meli.la/129bATd", price: "R$ 1.246", checkedAt: "04/08/2026", note: "Opção secundária" },
       { store: "Magazine Luiza", url: "https://magazineluiza.onelink.me/589508454/ke6he3it", checkedAt: "06/08/2026", note: "Link de afiliado Magalu" },
